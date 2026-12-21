@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "effects/fire.h"
+#include "effects/rain.h"
 #include "effects/thunder.h"
 #include "framebuffer.h"
 
@@ -28,6 +29,7 @@ typedef struct {
 static const Effect effects[] = {
     {"fire", fire_init, fire_update, fire_draw},
     {"thunder", thunder_init, thunder_update, thunder_draw},
+    {"rain", rain_init, rain_update, rain_draw},
 };
 #define EFFECT_COUNT (sizeof(effects) / sizeof(effects[0]))
 
