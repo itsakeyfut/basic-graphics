@@ -8,6 +8,7 @@
 #include "effects/fire.h"
 #include "effects/rain.h"
 #include "effects/thunder.h"
+#include "effects/vhs.h"
 #include "framebuffer.h"
 
 #define WINDOW_SCALE 4
@@ -30,6 +31,7 @@ static const Effect effects[] = {
     {"fire", fire_init, fire_update, fire_draw},
     {"thunder", thunder_init, thunder_update, thunder_draw},
     {"rain", rain_init, rain_update, rain_draw},
+    {"vhs", vhs_init, vhs_update, vhs_draw},
 };
 #define EFFECT_COUNT (sizeof(effects) / sizeof(effects[0]))
 
