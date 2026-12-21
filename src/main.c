@@ -1,13 +1,14 @@
 #include <SDL3/SDL.h>
 
 #include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_timer.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <stdlib.h>
 
 #include "framebuffer.h"
 
 #define WINDOW_SCALE 4
+#define TARGET_FPS 60
 
 typedef struct {
     SDL_Window *window;
@@ -21,7 +22,8 @@ static bool app_init(App *app) {
         return false;
     }
 
-    app->window = SDL_CreateWindow("SDL Framebuffer", WIDTH * WINDOW_SCALE, HEIGHT * WINDOW_SCALE, 0);
+    app->window =
+        SDL_CreateWindow("SDL Framebuffer", WIDTH * WINDOW_SCALE, HEIGHT * WINDOW_SCALE, 0);
     if (app->window == nullptr) {
         fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
         return false;
@@ -33,7 +35,8 @@ static bool app_init(App *app) {
         return false;
     }
 
-    app->texture = SDL_CreateTexture(app->renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
+    app->texture = SDL_CreateTexture(app->renderer, SDL_PIXELFORMAT_XRGB8888,
+                                     SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
 
     if (app->texture == nullptr) {
         fprintf(stderr, "SDL_CreateTexture failed: %s\n", SDL_GetError());
@@ -73,6 +76,15 @@ static void app_present(App *app) {
     SDL_RenderPresent(app->renderer);
 }
 
+static void wait_for_next_frame(uint64_t frame_start) {
+    const double target = 1.0 / TARGET_FPS;
+    uint64_t now = SDL_GetPerformanceCounter();
+    double elapsed = (double)(now - frame_start) / (double)SDL_GetPerformanceFrequency();
+    if (elapsed < target) {
+        SDL_Delay((Uint32)((target - elapsed) * 1000.0));
+    }
+}
+
 int main(void) {
     App app = {};
     if (!app_init(&app)) {
@@ -80,13 +92,18 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
+    int dot_x = 0;
+
     while (handle_events()) {
+        uint64_t frame_start = SDL_GetPerformanceCounter();
+
         clear_framebuffer(0x2A2A2A);
-        put_pixel(10, 10, 0xFF0000);
-        put_pixel(WIDTH / 2, HEIGHT / 2, 0x00FF00);
-        put_pixel(WIDTH - 11, HEIGHT - 11, 0x0000FF);
+        put_pixel(dot_x, HEIGHT / 2, 0x00FF00);
+        dot_x = (dot_x + 1) % WIDTH;
 
         app_present(&app);
+
+        wait_for_next_frame(frame_start);
     }
 
     app_quit(&app);
