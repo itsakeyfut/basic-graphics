@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "effects/fire.h"
 #include "framebuffer.h"
 
 #define WINDOW_SCALE 4
@@ -87,20 +88,16 @@ static void wait_for_next_frame(uint64_t frame_start) {
 
 int main(void) {
     App app = {};
-    if (!app_init(&app)) {
+    if (!app_init(&app) || !fire_init()) {
         app_quit(&app);
         return EXIT_FAILURE;
     }
 
-    int dot_x = 0;
-
     while (handle_events()) {
         uint64_t frame_start = SDL_GetPerformanceCounter();
 
-        clear_framebuffer(0x2A2A2A);
-        put_pixel(dot_x, HEIGHT / 2, 0x00FF00);
-        dot_x = (dot_x + 1) % WIDTH;
-
+        fire_update();
+        fire_draw();
         app_present(&app);
 
         wait_for_next_frame(frame_start);

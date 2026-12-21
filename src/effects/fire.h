@@ -1,0 +1,8 @@
+#ifndef EFFECT_FIRE_H
+#define EFFECT_FIRE_H
+
+bool fire_init(void);
+void fire_update(void);
+void fire_draw(void);
+
+#endif
