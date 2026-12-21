@@ -3,48 +3,63 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
+typedef struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
-    SDL_Event event;
+} App;
 
+static bool app_init(App *app) {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         fprintf(stderr, "SDL_Init failed: %s \n", SDL_GetError());
-        return EXIT_FAILURE;
+        return false;
     }
 
-    window = SDL_CreateWindow("SDL Framebuffer", 1280, 800, 0);
-    if (window == nullptr) {
-        fprintf(stderr, "SDL_CreateWindow failed: %s \n", SDL_GetError());
-        SDL_Quit();
-        return EXIT_FAILURE;
+    app->window = SDL_CreateWindow("SDL Framebuffer", 1280, 800, 0);
+    if (app->window == nullptr) {
+        fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
+        return false;
     }
 
-    renderer = SDL_CreateRenderer(window, nullptr);
-    if (renderer == nullptr) {
-        fprintf(stderr, "SDL_CreateRenderer failed: %s \n", SDL_GetError());
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return EXIT_FAILURE;
+    app->renderer = SDL_CreateRenderer(app->window, nullptr);
+    if (app->renderer == nullptr) {
+        fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
+        return false;
     }
 
-    bool is_running = true;
+    return true;
+}
 
-    while (is_running) {
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                is_running = false;
-            }
-        }
-
-        SDL_RenderClear(renderer);
-        SDL_RenderPresent(renderer);
-    }
-
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-
+static void app_quit(App *app) {
+    if (app->renderer != nullptr)
+        SDL_DestroyRenderer(app->renderer);
+    if (app->window != nullptr)
+        SDL_DestroyWindow(app->window);
     SDL_Quit();
+}
 
+static bool handle_events(void) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_EVENT_QUIT)
+            return false;
+        if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)
+            return false;
+    }
+    return true;
+}
+
+int main(void) {
+    App app = {};
+    if (!app_init(&app)) {
+        app_quit(&app);
+        return EXIT_FAILURE;
+    }
+
+    while (handle_events()) {
+        SDL_RenderClear(app.renderer);
+        SDL_RenderPresent(app.renderer);
+    }
+
+    app_quit(&app);
     return EXIT_SUCCESS;
 }
