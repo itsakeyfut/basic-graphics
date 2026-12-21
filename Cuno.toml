@@ -1,0 +1,10 @@
+[package]
+name = "basic-graphics"
+version = "0.1.0"
+c-std = "c23"
+
+[toolchain]
+compiler = "clang"
+
+[dependencies]
+sdl3 = "3.4.22"
