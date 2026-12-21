@@ -25,9 +25,14 @@ bool fire_init(void) {
 void fire_update(void) {
     for (int x = 0; x < WIDTH; x++) {
         for (int y = 1; y < HEIGHT; y++) {
+            int r = rand() % 4;
+            int dst_x = x - r + 1;
+            if (dst_x < 0 || dst_x >= WIDTH) 
+                continue;
+
             uint8_t heat = fire_heat[y * WIDTH + x];
             uint8_t decay = (uint8_t)(rand() & 1);
-            fire_heat[(y - 1) * WIDTH + x] = (heat > decay) ? (uint8_t)(heat - decay) : 0;
+            fire_heat[(y - 1) * WIDTH + dst_x] = (heat > decay) ? (uint8_t)(heat - decay) : 0;
         }
     }
 }
